@@ -1,9 +1,5 @@
 services:
 
-  # ==========================================================
-  # POSTGRESQL DATABASE
-  # ==========================================================
-
   db:
     image: postgres:16
     container_name: smart-building-db
@@ -31,13 +27,8 @@ services:
       retries: 10
 
 
-  # ==========================================================
-  # ETL + MODEL TRAINING
-  # ==========================================================
-
   etl:
     build: .
-
     container_name: smart-building-etl
 
     depends_on:
@@ -47,6 +38,11 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/smart_building
 
+    volumes:
+      - ./state:/app/state
+      - ./data:/app/data
+      - ./models:/app/models
+
     command:
       [
         "sh",
@@ -55,13 +51,8 @@ services:
       ]
 
 
-  # ==========================================================
-  # FASTAPI BACKEND
-  # ==========================================================
-
   api:
     build: .
-
     container_name: smart-building-api
 
     depends_on:
@@ -98,13 +89,8 @@ services:
       ]
 
 
-  # ==========================================================
-  # STREAMLIT DASHBOARD
-  # ==========================================================
-
   dashboard:
     build: .
-
     container_name: smart-building-dashboard
 
     depends_on:
@@ -126,10 +112,6 @@ services:
         "--server.port=8501"
       ]
 
-
-# ============================================================
-# PERSISTENT POSTGRES VOLUME
-# ============================================================
 
 volumes:
   postgres_data:
